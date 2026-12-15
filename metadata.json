@@ -1,0 +1,41 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XZ5KE3J4Y990VWR1GF5MWE",
+  "strategy": "manual-commit",
+  "branch": "ajit",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "src/lib/health.ts",
+    "tests/lib/health.test.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 10,
+    "cache_creation_tokens": 97416,
+    "cache_read_tokens": 943735,
+    "output_tokens": 8628,
+    "api_call_count": 5
+  },
+  "redaction": {
+    "replacements": 325,
+    "layers": {
+      "betterleaks": 24,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 132,
+      "credentialed_uri": 0,
+      "entropy": 281,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

@@ -1,0 +1,6 @@
+<pasted_content id="8fb9">
+Use the superpowers:executing-plans skill to execute docs/superpowers/plans/2026-12-15-cbrain.md,
+starting at Task 0.3. Steps marked [Human] are mine: stop and ask me to do them. Follow the Task gate
+after each task and the Phase gate after each phase. Stop at Task 7.2 and wait for me.
+   The plan isn't in the repo yet. That session copies it in from ~/ju/ref/cbrain/docs/ as its first step, then makes the base files, commits, and pushes. That push gives you your first Entire checkpoint.
+</pasted_content id="8fb9">

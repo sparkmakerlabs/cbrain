@@ -41,6 +41,8 @@ export async function POST(req: Request): Promise<Response> {
       instructions: systemPrompt(user, ticker, { marketDataAvailable: market.available }),
       messages: await convertToModelMessages(messages as unknown as UIMessage[], { tools }),
       tools,
+      // Low thinking keeps each step fast enough for NFR-1/NFR-2 (acceptance run, 2026-12-15).
+      providerOptions: { google: { thinkingConfig: { thinkingLevel: 'low' } } },
       // Step 0 is always the firm recall (M2, FR-MEM-1). Later steps choose freely.
       prepareStep: ({ stepNumber }) =>
         stepNumber === 0 ? { toolChoice: { type: 'tool' as const, toolName: RECALL_TOOL } } : undefined,

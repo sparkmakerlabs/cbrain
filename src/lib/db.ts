@@ -76,6 +76,16 @@ export function getAnalystById(db: DB, id: number): Analyst | null {
   };
 }
 
+// For scripts (recall CLI, verify): the named analyst of a firm, or its first analyst.
+export function findAnalyst(db: DB, firmSlug: string, username?: string): Analyst | null {
+  const row = (
+    username
+      ? db.prepare('SELECT u.id AS id FROM users u JOIN firms f ON f.id = u.firm_id WHERE f.slug = ? AND u.username = ?').get(firmSlug, username)
+      : db.prepare('SELECT u.id AS id FROM users u JOIN firms f ON f.id = u.firm_id WHERE f.slug = ? ORDER BY u.id LIMIT 1').get(firmSlug)
+  ) as { id: number } | undefined;
+  return row ? getAnalystById(db, row.id) : null;
+}
+
 const FLAG_COLUMNS = `f.id AS id, f.firm_id AS firmId, f.user_id AS userId, f.ticker AS ticker,
   f.company_name AS companyName, f.aspect AS aspect, f.stance AS stance, f.comment AS comment,
   f.excerpt AS excerpt, f.cognee_dataset AS dataset, f.kind AS kind, f.status AS status,

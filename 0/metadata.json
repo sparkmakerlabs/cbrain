@@ -30,14 +30,14 @@
     "api_call_count": 79
   },
   "redaction": {
-    "replacements": 107,
+    "replacements": 109,
     "layers": {
       "betterleaks": 6,
       "connection_string": 0,
       "credential_key": 0,
-      "credential_value": 73,
+      "credential_value": 74,
       "credentialed_uri": 0,
-      "entropy": 110,
+      "entropy": 111,
       "key_context": 0,
       "provider_token": 0,
       "shell_stdin": 0
@@ -73,6 +73,37 @@
       "collapse": {
         "target": "tool_pair",
         "label": "Skill: superpowers:executing-plans",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_013wSsgzynYPnHQiMnC9iAby",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "decision"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "46dd26b32ee5",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 1135,
+        "end": 1136,
+        "entry_ids": [
+          "8b5dffa5-9ddc-4c69-a90e-d395ebbf30f6"
+        ],
+        "tool_use_id": "toolu_013wSsgzynYPnHQiMnC9iAby"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_013wSsgzynYPnHQiMnC9iAby"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: decision",
         "default_collapsed": true
       }
     }

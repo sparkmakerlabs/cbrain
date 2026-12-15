@@ -86,3 +86,20 @@ Cognee sends some failures as normal text, for example "Error: Remember failed: 
 
 ### Checkpoint ID
 01M9Y06YTPE0MMMHBBND0TAJYX (commit 275a1c5)
+
+## Decision — low Gemini thinking for chat (2026-12-15)
+
+### Decision
+`/api/chat` sends `thinkingConfig: { thinkingLevel: 'low' }`, the same setting as the smoke test.
+
+### What we tried
+AT-3 timing with Gemini's default thinking: full answers took 23.9, 52.1 and 22.7 s. Step 1 started at 4.9, 30.4 and 8.0 s.
+
+### What we learned
+Cognee recall took 0.5 s or less. The slow and variable part was the model steps. With low thinking, answers took 10.2 to 11.2 s and step 1 started at 5.3 to 6.6 s. The FMP calls, figures and headings stayed the same.
+
+### What we changed
+`src/app/api/chat/route.ts` only.
+
+### Checkpoint ID
+01M9Y1BTZX8ZGN0ZYAXH0VKAV4 (commit ca1ff7b)

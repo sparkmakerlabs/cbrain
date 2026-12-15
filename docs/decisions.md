@@ -35,3 +35,20 @@ Cognee passes model names to LiteLLM unchanged, so the `gemini/` prefix is requi
 
 ### Checkpoint ID
 01M9XSFYXC9B5AJHZPMRYGFHY1 (commit b28c677)
+
+## Decision — turn off Next.js cacheComponents (2026-12-15)
+
+### Decision
+Drop the scaffold's `cacheComponents` and `partialPrefetching` from `next.config.ts`. Every page is session-gated and dynamic.
+
+### What we tried
+A build with both flags on, plus `export const runtime = 'nodejs'` on the API routes, as the plan requires.
+
+### What we learned
+Next 16.5 rejects route `runtime` config under `cacheComponents` (build exit 1, 4 errors). With the flags off, the `(app)` layout reads `cookies()` and sends a 307 to `/login` without Suspense. curl confirmed it.
+
+### What we changed
+`next.config.ts` only. All routes stay on Node, with no middleware.
+
+### Checkpoint ID
+01M9XW5MV4J30KMYEY74AFZNX7 (commit 643853d)

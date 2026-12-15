@@ -52,3 +52,20 @@ Next 16.5 rejects route `runtime` config under `cacheComponents` (build exit 1, 
 
 ### Checkpoint ID
 01M9XW5MV4J30KMYEY74AFZNX7 (commit 643853d)
+
+## Decision — remember timing and recall mode (2026-12-15)
+
+### Decision
+Keep D2: `remember` runs in the background with a 180-second timeout. Recall uses `search_type: CHUNKS` with `only_context: false`. `node_set` stays on.
+
+### What we tried
+A blocking `remember` of a probe record in `smoke_test`. Then recall in three modes: `only_context` true, `only_context` false, and CHUNKS.
+
+### What we learned
+`remember` took 5.7 s and 22.0 s, both under the 60-second MCP default. All three modes found the probe. Only CHUNKS gave clean records (0.4 s, no LLM). `only_context: true` wrapped the records in Cognee's own prompt. Cognee returns some errors as plain text.
+
+### What we changed
+`.env.example`, `.env.local`, and `parseRecall` (it strips source tags and handles text errors).
+
+### Checkpoint ID
+01M9XYD4127ZQM53VANEYCMQ2W (commit c41f89b)

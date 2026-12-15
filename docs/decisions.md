@@ -103,3 +103,23 @@ Cognee recall took 0.5 s or less. The slow and variable part was the model steps
 
 ### Checkpoint ID
 01M9Y1BTZX8ZGN0ZYAXH0VKAV4 (commit ca1ff7b)
+
+## Acceptance, 2026-12-15
+
+These ran against `next start` on port 3100, with live Cognee, FMP and Gemini. AT-2, AT-4 and AT-6 ran through `npm run verify`. The others are the manual tests in PRD section 15.
+
+| ID | Result | Evidence |
+|---|---|---|
+| AT-1 | PASS | alice, bob, carol and dave sign in (200). A wrong password, and carol signing in under Jane Street, both get 401 "Firm, username or password is incorrect." |
+| AT-2 | PASS | `verify`: bob's recall has Bob's note and the AAPL public snapshot. |
+| AT-3 | PASS | Each turn logs one `[cognee] recall` (about 0.5 s), and the Memory card has items. NFR-2: 10.2 to 18.3 s with two FMP calls, after the low-thinking change. NFR-1: step 1 starts at 4.6 to 7.8 s on warm turns, but at 9.1 s on a cold start and 10.3 s with Cognee offline. Those two miss 8 s. |
+| AT-4 | PASS | `verify`: Bob's note is in bob's recall. |
+| AT-5 | PASS | Stop Next.js, run `docker compose restart cognee-mcp`, then start Next.js. bob's recall lists Alice's red flag first, and the answer cites it. |
+| AT-6 | PASS | `verify`: carol's recall has no Jane Street, Bob, Alice or `seed-js-` text. The UI check in Task 4.2 found the same. |
+| AT-7 | PASS | The FY2025 revenue in the answer, $416,161,000,000, equals FMP income-statement FY2025 (ended 2025-09-27). The answer names the period and FMP. |
+| AT-8 | PASS | With Cognee stopped, health reports memory down and recall is `offline`. The answer says "Memory offline — desk view unavailable." |
+| AT-9 | Not run here | Every phase gate so far checks that each commit has a listed Entire checkpoint (T3). |
+| AT-10 | Not run here | Every phase gate so far runs gitleaks (P2) and check-secrets (P3, run by the user). |
+| AT-11 | PASS | Cognee was started while Next.js kept running. The next recall reconnected in 3.1 s and returned ok, and health went green. |
+
+The open item is NFR-1 on a cold or offline first turn. Recall itself is fast. The time goes to Gemini's forced step 0, the `recall_firm_memory` call, which took 3 to 8.7 s. The PRD 10.6 fallback would remove that step: recall in the route, then a data part.

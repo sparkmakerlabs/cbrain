@@ -1,0 +1,42 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XZ2SY3APXH5SSJGXVPY6VX",
+  "session_id": "945fc453-794b-4a84-ab14-3148784852f8",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-15T23:02:29.268036Z",
+  "checkpoints_count": 1,
+  "files_touched": null,
+  "agent": "Claude Code",
+  "model": "claude-opus-5-5",
+  "checkpoint_transcript_start": 4073,
+  "transcript_lines_at_start": 4073,
+  "compact_transcript_start": 389,
+  "token_usage": {
+    "input_tokens": 10,
+    "cache_creation_tokens": 8840,
+    "cache_read_tokens": 1768555,
+    "output_tokens": 5823,
+    "api_call_count": 5
+  },
+  "session_token_usage": {
+    "input_tokens": 655,
+    "cache_creation_tokens": 674406,
+    "cache_read_tokens": 67391123,
+    "output_tokens": 341019,
+    "api_call_count": 308
+  },
+  "redaction": {
+    "replacements": 349,
+    "layers": {
+      "betterleaks": 37,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 150,
+      "credentialed_uri": 0,
+      "entropy": 324,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

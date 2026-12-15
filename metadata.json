@@ -1,0 +1,45 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9Y06YTPE0MMMHBBND0TAJYX",
+  "strategy": "manual-commit",
+  "branch": "ajit",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "src/app/api/flags/route.ts",
+    "src/lib/flags.ts",
+    "src/lib/harness/memory.ts",
+    "tests/api/flags.test.ts",
+    "tests/harness/memory-io.test.ts",
+    "tests/lib/flags.test.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 28,
+    "cache_creation_tokens": 29143,
+    "cache_read_tokens": 2495259,
+    "output_tokens": 16802,
+    "api_call_count": 13
+  },
+  "redaction": {
+    "replacements": 355,
+    "layers": {
+      "betterleaks": 30,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 137,
+      "credentialed_uri": 0,
+      "entropy": 339,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

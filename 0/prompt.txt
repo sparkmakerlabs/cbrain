@@ -1,0 +1,23 @@
+<task-notification>
+<summary>Background security review found: Substring/Unanchored Allowlist Bypass (agent permission allowlist) in .claude/settings.json</summary>
+</task-notification>
+
+---
+
+push
+
+---
+
+use gemini key REDACTED
+
+---
+
+can you do this?
+
+---
+
+I will revoke the keys manually
+
+---
+
+old key is revoked, what file i need to update for new key?

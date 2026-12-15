@@ -39,3 +39,11 @@ test('done never rejects, even when the status update throws', async () => {
   const d = { ...deps(async () => {}), setStatus: vi.fn(() => { throw new Error('db closed'); }) };
   await expect(createFlag(alice, FlagBody.parse(body), d).done).resolves.toBeUndefined();
 });
+test('the stored error also hides configured key values and bare Google keys', async () => {
+  // setup.ts sets FMP_API_KEY to a fake test value
+  const d = deps(async () => { throw new Error('fmp said secret-key-value is bad; google AIzaFAKEFAKEFAKEFAKEFAKE123 rejected; dataset firm_jane_street'); });
+  await createFlag(alice, FlagBody.parse(body), d).done;
+  const err = d.setStatus.mock.calls[0][2] as string;
+  expect(err).not.toMatch(/secret-key-value|AIzaFAKE|firm_jane_street/);
+  expect(err.length).toBeLessThanOrEqual(500);
+});

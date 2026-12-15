@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import type { FlagRow, NewFlag } from '@/lib/db';
 import { ASPECTS, STANCES, type Analyst } from '@/lib/harness/types';
+import { redactSecrets } from '@/lib/redact';
 import { companyName, normalizeTicker } from '@/lib/tickers';
 
 // Client-safe: no db, no Cognee. The dialog imports toExcerpt from here; the route injects deps.
+// (redact.ts only reads process.env at call time, and storedError runs on the server only.)
 
 export const EXCERPT_MAX = 2000;
 const ERROR_MAX = 500;
@@ -41,13 +43,10 @@ export type FlagDeps = {
 };
 
 // The error is shown to the firm in the status tooltip: no dataset names, no key values.
+// Same redactor as the server logs (configured keys, key=/token= values, key headers, Google keys).
 function storedError(err: unknown): string {
-  const msg = (err instanceof Error ? err.message : String(err)).replace(/\s+/g, ' ').trim() || 'Saving to memory failed.';
-  return msg
-    .replace(/\b(?:firm_[a-z0-9_]+|public_financials|cbrain_dev|smoke_test)\b/g, '[dataset]')
-    .replace(/\b(api[_-]?key|access[_-]?token|token|key)=[^&\s]+/gi, '$1=[redacted]')
-    .replace(/\b(x-api-key|x-goog-api-key|authorization)\s*:\s*\S+/gi, '$1: [redacted]')
-    .slice(0, ERROR_MAX);
+  const msg = redactSecrets(err, ERROR_MAX * 2) || 'Saving to memory failed.';
+  return msg.replace(/\b(?:firm_[a-z0-9_]+|public_financials|cbrain_dev|smoke_test)\b/g, '[dataset]').slice(0, ERROR_MAX);
 }
 
 export function createFlag(user: Analyst, body: FlagBody, deps: FlagDeps): { row: FlagRow; done: Promise<void> } {

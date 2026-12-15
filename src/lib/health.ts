@@ -16,11 +16,15 @@ type Deps = {
 const CHECK_TIMEOUT_MS = 10_000;
 const FAILED_MARKET_TTL_MS = 60_000; // recover faster from an FMP outage than from a pass
 
-// Never let a key reach the client: drop it before cutting the text to length.
+// Never let a key reach the client: drop it before cutting the text to length. Every
+// detail goes through here, whether a check returned it or threw it.
 function shortReason(err: unknown): string {
   let msg = (err instanceof Error ? err.message : String(err)).replace(/\s+/g, ' ').trim() || 'check failed';
   const key = process.env.FMP_API_KEY;
   if (key) msg = msg.split(key).join('[redacted]');
+  msg = msg
+    .replace(/\b(api[_-]?key|access[_-]?token|token)=[^&\s]+/gi, '$1=[redacted]')
+    .replace(/\b(x-api-key|authorization)\s*:\s*\S+/gi, '$1: [redacted]');
   return msg.slice(0, 120);
 }
 
@@ -30,7 +34,8 @@ async function safely<T extends Check>(run: () => Promise<T>, fallback: Omit<T, 
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error(`timed out after ${CHECK_TIMEOUT_MS / 1000}s`)), CHECK_TIMEOUT_MS);
     });
-    return await Promise.race([run(), timeout]);
+    const result = await Promise.race([run(), timeout]);
+    return { ...result, detail: shortReason(result.detail) };
   } catch (err) {
     return { ...fallback, ok: false, detail: shortReason(err) } as T;
   } finally {
@@ -83,7 +88,7 @@ type ExecutableTool = { execute?: (input: unknown, opts: { toolCallId: string; m
 // The same real call as the smoke test, so a bad key or plan shows up here.
 async function checkMarket(): Promise<Check> {
   const m = await openMarketData();
-  if (!m.available) return { ok: false, detail: m.reason.slice(0, 120) };
+  if (!m.available) return { ok: false, detail: m.reason }; // safely() redacts and cuts
   try {
     const statements = m.tools.statements as ExecutableTool | undefined;
     if (!statements?.execute) return { ok: true, detail: `${Object.keys(m.tools).length} tools` };

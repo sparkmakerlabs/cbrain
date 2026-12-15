@@ -13,3 +13,17 @@ test('a throwing check reports ok false with a short reason', async () => {
   const r = await h.check();
   expect(r.cognee.ok).toBe(false); expect(r.cognee.detail.length).toBeLessThanOrEqual(120);
 });
+test('every reason is redacted and cut, returned or thrown', async () => {
+  const leaky = 'upstream failed https://x.test/api?apikey=abc123SECRET&symbol=AAPL token=tok456 ' + 'y'.repeat(300);
+  const h = createHealthChecker({
+    checkCognee: async () => { throw new Error(leaky); },
+    checkCogneeTools: vi.fn().mockResolvedValue({ ok: false, detail: leaky, tools: [] }),
+    checkMarket: async () => ({ ok: false, detail: leaky }),
+  });
+  const r = await h.check();
+  for (const c of [r.cognee, r.cogneeTools, r.market]) {
+    expect(c.detail).not.toMatch(/abc123SECRET|tok456/);
+    expect(c.detail.length).toBeLessThanOrEqual(120);
+  }
+  expect(r.market.detail).toContain('apikey=[redacted]');
+});

@@ -18,7 +18,10 @@ test('session token round-trips to the same analyst', async () => {
 });
 test('tampered and expired tokens are rejected', async () => {
   const t = await createSessionToken(alice);
-  expect(await readSession(t.slice(0, -2) + (t.endsWith('A') ? 'BB' : 'AA'), db)).toBeNull();
+  // Flip the first signature character: all 6 of its bits are data. (The last character has
+  // 2 ignored padding bits, so changing it could leave the decoded signature the same.)
+  const s = t.lastIndexOf('.') + 1;
+  expect(await readSession(t.slice(0, s) + (t[s] === 'A' ? 'B' : 'A') + t.slice(s + 1), db)).toBeNull();
   expect(await readSession(await createSessionToken(alice, { expiresInSec: -10 }), db)).toBeNull();
   expect(await readSession(undefined, db)).toBeNull();
 });

@@ -1,0 +1,1 @@
+<bash-input> bash scripts/check-secrets.sh</bash-input>

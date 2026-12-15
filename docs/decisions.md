@@ -69,3 +69,20 @@ A blocking `remember` of a probe record in `smoke_test`. Then recall in three mo
 
 ### Checkpoint ID
 01M9XYD4127ZQM53VANEYCMQ2W (commit c41f89b)
+
+## Decision — flag status checks the remember reply text (2026-12-15)
+
+### Decision
+`rememberRecord` throws when Cognee's reply text reports a failure, so the flag is marked `failed`, not `stored`.
+
+### What we tried
+Trusting the MCP call. It only throws on `isError` or on transport errors.
+
+### What we learned
+Cognee sends some failures as normal text, for example "Error: Remember failed: LLMPaymentRequiredError". The flag would still have shown `stored`. Live flags took about 8 s, both for Jane Street and for RBC.
+
+### What we changed
+`memory.ts` checks the reply against a failure pattern. `flags.ts` stores the error cut to 500 characters, with dataset names and key values removed.
+
+### Checkpoint ID
+01M9Y06YTPE0MMMHBBND0TAJYX (commit 275a1c5)

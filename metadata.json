@@ -1,0 +1,43 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01M9XYD4127ZQM53VANEYCMQ2W",
+  "strategy": "manual-commit",
+  "branch": "ajit",
+  "checkpoints_count": 4,
+  "files_touched": [
+    "scripts/smoke.ts",
+    "src/lib/harness/memory.ts",
+    "tests/harness/memory-format.test.ts",
+    "tests/harness/memory-io.test.ts"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 76,
+    "cache_creation_tokens": 67460,
+    "cache_read_tokens": 8609358,
+    "output_tokens": 41830,
+    "api_call_count": 38
+  },
+  "redaction": {
+    "replacements": 255,
+    "layers": {
+      "betterleaks": 22,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 122,
+      "credentialed_uri": 0,
+      "entropy": 195,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}

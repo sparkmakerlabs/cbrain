@@ -95,3 +95,15 @@ test('CHUNKS output: source tags are stripped and each prose line stays with its
   expect(r.items[1]).toMatchObject({ analyst: 'bob', recordId: 'b-1' });
   expect(JSON.stringify(r)).not.toMatch(/\[graph\]|refs:|firm_/);
 });
+// Task 2.5: the seed files open with their own sentences ("wrote a note on", "Public financial snapshot for").
+test('CHUNKS of seed notes and snapshots keep their first line with their own record', async () => {
+  const { readFileSync } = await import('node:fs');
+  const note = readFileSync('data/notes/jane_street/2026-11-20_bob_AAPL_services.md', 'utf8');
+  const snap = readFileSync('data/financials/AAPL.md', 'utf8');
+  const r = parseRecall(`2 memories found\n[graph] ${note}\n[graph] ${snap}`, { ticker: 'AAPL' });
+  expect(r.items).toHaveLength(2);
+  expect(r.items[0]).toMatchObject({ kind: 'note', recordId: 'seed-js-bob-aapl-001', scope: 'firm' });
+  expect(r.items[0].text).not.toContain('Public financial snapshot');
+  expect(r.items[1]).toMatchObject({ kind: 'financial_snapshot', ticker: 'AAPL', scope: 'public' });
+  expect(r.items[1].text.startsWith('Public financial snapshot for Apple Inc. (AAPL)')).toBe(true);
+});

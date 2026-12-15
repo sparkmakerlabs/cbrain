@@ -24,14 +24,14 @@ export function datasetFor(t: ScriptDataset): string {
 }
 
 export function nodeSetFor(user: Analyst, rec: FlagRow): string[] {
-  return [
-    `firm:${user.firm.slug}`,
-    `analyst:${user.username}`,
-    `ticker:${rec.ticker}`,
-    `aspect:${rec.aspect}`,
-    `stance:${rec.stance}`,
-    `kind:${rec.kind}`,
-  ];
+  return nodeSetTags({ firmSlug: user.firm.slug, username: user.username, ticker: rec.ticker,
+    aspect: rec.aspect, stance: rec.stance, kind: rec.kind });
+}
+
+// One tag format for app records and seed notes alike.
+export function nodeSetTags(t: { firmSlug: string; username: string; ticker: string; aspect: string; stance: string; kind: string }): string[] {
+  return [`firm:${t.firmSlug}`, `analyst:${t.username}`, `ticker:${t.ticker}`,
+    `aspect:${t.aspect}`, `stance:${t.stance}`, `kind:${t.kind}`];
 }
 
 // Free text goes on one line, so a comment or excerpt can never add a header line
@@ -75,8 +75,9 @@ export function formatMemoryRecord(user: Analyst, rec: FlagRow): string {
 const RECORD_RE = /^cbrain_record:/;
 const HEADER_RE = /^(\w+):\s*(.+)$/;
 const SUMMARY_RE = /^\s*\d+\s+memor(?:y|ies)\s+found\b/i;
-// The sentence formatMemoryRecord writes before each record's header block.
-const PROSE_RE = /^Analyst .+ \([a-z0-9_.-]+\) at .+ (?:flagged|noted|corrected) /;
+// The sentence before each record's header block: formatMemoryRecord's, the seed notes'
+// ("wrote a note on", PRD F.1-F.3) and the financial snapshots' (PRD F.4).
+const PROSE_RE = /^(?:Analyst .+ \([a-z0-9_.-]+\) at .+ (?:flagged|noted|corrected|wrote a note on) |Public financial snapshot for )/;
 const DATASET_LINE_RE = /firm_|public_financials|cbrain_dev|smoke_test/;
 const TEXT_ERROR_RE = /^(?:error:|recall failed)|^memory indexing failed|memory build failed/i;
 

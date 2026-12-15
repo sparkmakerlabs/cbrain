@@ -143,3 +143,20 @@ export function getFlag(db: DB, firmId: number, id: string): FlagRow | null {
     | undefined;
   return row ?? null;
 }
+
+// seed:memory bookkeeping: one row per seeded file, so a rerun skips files with the same hash.
+export type SeedLogRow = { path: string; dataset: string; sha256: string; storedAt: string };
+
+export function getSeedLog(db: DB, filePath: string): SeedLogRow | null {
+  const row = db
+    .prepare('SELECT path, dataset, sha256, stored_at AS storedAt FROM seed_log WHERE path = ?')
+    .get(filePath) as SeedLogRow | undefined;
+  return row ?? null;
+}
+
+export function putSeedLog(db: DB, row: SeedLogRow): void {
+  db.prepare(
+    `INSERT INTO seed_log (path, dataset, sha256, stored_at) VALUES (@path, @dataset, @sha256, @storedAt)
+     ON CONFLICT(path) DO UPDATE SET dataset = excluded.dataset, sha256 = excluded.sha256, stored_at = excluded.stored_at`,
+  ).run(row);
+}

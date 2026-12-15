@@ -4,8 +4,21 @@ import type { MemoryItem } from '@/lib/harness/types';
 
 export function memoryChipLabel(item: MemoryItem): string {
   if (item.scope === 'public') return item.ticker ? `${item.ticker} snapshot · public` : 'public';
-  const parts = [item.analyst, item.aspect, item.stance, item.date].filter((p): p is string => Boolean(p));
+  const parts = [item.analyst, item.aspect, item.stance, item.date?.slice(0, 10)].filter((p): p is string => Boolean(p));
   return parts.length > 0 ? parts.join(' · ') : 'desk memory';
+}
+
+// Flag log dates. A date-only value ("2026-11-20") is a calendar day: format it in UTC, or a
+// US time zone shows the day before. A full timestamp is shown in the viewer's time zone.
+export function flagDate(iso: string, timeZone?: string): string {
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return '';
+  const d = new Date(t);
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(iso);
+  const day = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: dateOnly ? 'UTC' : timeZone });
+  if (dateOnly) return day;
+  const time = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone });
+  return `${day} ${time}`;
 }
 
 export function toolChipLabel(name: string, input: unknown): string {

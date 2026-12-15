@@ -36,3 +36,14 @@ test('the client flag shape drops the dataset and internal ids', () => {
   expect(JSON.stringify(out)).not.toMatch(/firm_jane_street/);
   expect(out).toMatchObject({ id: 'f1', ticker: 'AAPL', username: 'alice', status: 'stored' });
 });
+import { flagDate } from '@/lib/ui';
+test('a date-only flag shows its own calendar day in any time zone', () => {
+  expect(flagDate('2026-11-20', 'America/Los_Angeles')).toBe('Nov 20');
+  expect(flagDate('2026-11-20', 'Asia/Tokyo')).toBe('Nov 20');
+  expect(flagDate('2026-12-15T23:24:52Z', 'UTC')).toBe('Dec 15 23:24');
+  expect(flagDate('nope', 'UTC')).toBe('');
+});
+test('memory chips show the date only, not the full timestamp', () => {
+  expect(memoryChipLabel({ text: 't', scope: 'firm', analyst: 'alice', aspect: 'profitability', stance: 'red_flag', date: '2026-12-15T23:24:52Z' }))
+    .toBe('alice · profitability · red_flag · 2026-12-15');
+});

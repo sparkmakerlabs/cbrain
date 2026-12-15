@@ -75,3 +75,23 @@ test('a multi-line comment cannot inject header lines or split the record', () =
   expect(r.items).toHaveLength(1);
   expect(r.items[0]).toMatchObject({ kind: 'flag', ticker: 'AAPL' });
 });
+// Seen live (Task 2.4 smoke): Cognee returns recall failures as plain text, not as isError.
+test('plain-text Cognee recall errors are not shown as memory items', () => {
+  expect(parseRecall("Error: Recall failed: NoDataError: No searchable memory in dataset 'firm_jane_street' (id: x): holds 1 data item(s) but its knowledge graph is empty; run cognify on this dataset before searching. (Status code: 404)", {}))
+    .toEqual({ state: 'empty', items: [] });
+  expect(parseRecall('memory indexing failed — check cognify_status', {}))
+    .toEqual({ state: 'offline', items: [], message: 'MEMORY_OFFLINE' });
+  expect(classifyRecallError(new CogneeToolError('recall', 'NoDataError: graph is empty'))).toEqual({ state: 'empty', items: [] });
+});
+// Seen live (Task 2.4): CHUNKS output tags each chunk's first line with a source like "[graph] "
+// and puts an indented refs line after each chunk.
+test('CHUNKS output: source tags are stripped and each prose line stays with its record', () => {
+  const chunk = (rec: string, id: string) => `[graph] ${rec}\n  refs: data_id=${id}, dataset_id=x, document=text_${id}\n`;
+  const a = formatMemoryRecord(alice, flagRow());
+  const b = formatMemoryRecord(bob, flagRow({ id: 'b-1', userId: 2, aspect: 'competition', stance: 'bearish' }));
+  const r = parseRecall(`2 memories found (2 from firm_jane_street)\n${chunk(a, 'd1')}\n${chunk(b, 'd2')}`, { ticker: 'AAPL' });
+  expect(r.items).toHaveLength(2);
+  expect(r.items[0].text.startsWith('Analyst Alice Chen (alice)')).toBe(true);
+  expect(r.items[1]).toMatchObject({ analyst: 'bob', recordId: 'b-1' });
+  expect(JSON.stringify(r)).not.toMatch(/\[graph\]|refs:|firm_/);
+});

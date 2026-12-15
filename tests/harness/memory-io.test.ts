@@ -1,4 +1,4 @@
-import { createMemory } from '@/lib/harness/memory';
+import { createMemory, recallWithMissingDataset } from '@/lib/harness/memory';
 import { alice, carol, flagRow } from '../fixtures';
 const rec = () => { const calls: { name: string; args: Record<string, unknown>; timeoutMs: number }[] = [];
   return { calls, call: async (name: string, args: Record<string, unknown>, timeoutMs: number) => { calls.push({ name, args, timeoutMs }); return 'no matching memories'; } }; };
@@ -35,4 +35,8 @@ test('rememberRecord omits node_set when it is turned off', async () => {
 test('improveFirm calls improve on the firm dataset', async () => {
   const r = rec(); await createMemory(r.call, cfg).improveFirm(carol);
   expect(r.calls[0]).toMatchObject({ name: 'improve', timeoutMs: 180_000, args: { dataset_name: 'firm_rbc_capital_markets' } });
+});
+test('recallWithMissingDataset (smoke only) adds one unknown dataset to smoke_test', async () => {
+  const r = rec(); await recallWithMissingDataset('probe', r.call);
+  expect(r.calls[0]).toMatchObject({ name: 'recall', timeoutMs: 45_000, args: { query: 'probe', datasets: 'smoke_test,does_not_exist' } });
 });

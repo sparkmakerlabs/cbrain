@@ -78,12 +78,18 @@ const SUMMARY_RE = /^\s*\d+\s+memor(?:y|ies)\s+found\b/i;
 // The sentence formatMemoryRecord writes before each record's header block.
 const PROSE_RE = /^Analyst .+ \([a-z0-9_.-]+\) at .+ (?:flagged|noted|corrected) /;
 const DATASET_LINE_RE = /firm_|public_financials|cbrain_dev|smoke_test/;
+const TEXT_ERROR_RE = /^(?:error:|recall failed)|^memory indexing failed|memory build failed/i;
 
 const empty = (): RecallResult => ({ state: 'empty', items: [] });
 
-// FR-MEM-3: drop refs lines and every line that names a dataset.
+// Cognee tags the first line of each hit with its memory source, e.g. "[graph] " (seen live).
+const SOURCE_TAG_RE = /^\[(?:graph|session|session_context|trace|tools|code)\]\s*/;
+
+// FR-MEM-3: drop refs lines and every line that names a dataset. Strip source tags.
 function sanitize(lines: string[]): string[] {
-  return lines.filter((l) => !/^\s*refs:/i.test(l) && !DATASET_LINE_RE.test(l));
+  return lines
+    .filter((l) => !/^\s*refs:/i.test(l) && !DATASET_LINE_RE.test(l))
+    .map((l) => l.replace(SOURCE_TAG_RE, ''));
 }
 
 const HEADER_FIELDS: Record<string, keyof MemoryItem> = {
@@ -126,6 +132,8 @@ export function parseRecall(text: string, opts: { ticker?: string; companyName?:
   const raw = text.trim();
   if (/^no matching memories/i.test(raw)) return empty();
   if (/still indexing/i.test(raw)) return { state: 'indexing', items: [] };
+  // Cognee reports some failures as plain text, not as isError (seen live in the smoke test).
+  if (TEXT_ERROR_RE.test(raw)) return classifyRecallError(new CogneeToolError('recall', raw));
 
   const lines = sanitize(raw.split(/\r?\n/));
   const starts = lines.flatMap((l, i) => (RECORD_RE.test(l) ? [i] : []));
@@ -159,7 +167,7 @@ export function parseRecall(text: string, opts: { ticker?: string; companyName?:
 // Empty-dataset errors mean "nothing stored yet". Everything else (transport, timeout) is an outage.
 export function classifyRecallError(err: unknown): RecallResult {
   const msg = err instanceof CogneeToolError ? err.detail : err instanceof Error ? err.message : String(err);
-  if (/RecallPreconditionError|DatasetNotFoundError/.test(msg)) return empty();
+  if (/RecallPreconditionError|DatasetNotFoundError|NoDataError/.test(msg)) return empty();
   return { state: 'offline', items: [], message: 'MEMORY_OFFLINE' };
 }
 
@@ -279,3 +287,13 @@ export const memory: Memory = {
   rememberText: (...a) => getMemory().rememberText(...a),
   recallText: (...a) => getMemory().recallText(...a),
 };
+
+// Smoke test only (PRD 13.9 step 4): does one unknown dataset make the whole recall fail?
+// If it does, the seed script must create every dataset before the app runs (PRD 9.2).
+export function recallWithMissingDataset(query: string, call: CallCognee = callCognee): Promise<string> {
+  return call(
+    'recall',
+    { query, datasets: `${datasetFor('smoke_test')},does_not_exist`, top_k: 3, only_context: true },
+    RECALL_TIMEOUT_MS,
+  );
+}

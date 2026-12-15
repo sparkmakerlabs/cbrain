@@ -1,5 +1,6 @@
 import type { FlagRow } from '@/lib/db';
-import { CogneeToolError } from '@/lib/harness/cognee';
+import { env } from '@/lib/env';
+import { callCognee, CogneeToolError, type CallCognee } from '@/lib/harness/cognee';
 import type { Analyst, MemoryItem, RecallResult } from '@/lib/harness/types';
 import { companyName as defaultCompanyName } from '@/lib/tickers';
 
@@ -161,3 +162,120 @@ export function classifyRecallError(err: unknown): RecallResult {
   if (/RecallPreconditionError|DatasetNotFoundError/.test(msg)) return empty();
   return { state: 'offline', items: [], message: 'MEMORY_OFFLINE' };
 }
+
+// ---------------------------------------------------------------------------
+// I/O. Each call names its dataset from the session analyst (or a closed script
+// target), never from the model or the request body.
+
+export type MemoryConfig = { useNodeSet: boolean; onlyContext: boolean; searchType?: string };
+
+export type Memory = {
+  recallFirmMemory(user: Analyst, question: string, ticker?: string): Promise<RecallResult>;
+  rememberRecord(user: Analyst, rec: FlagRow): Promise<void>;
+  improveFirm(user: Analyst): Promise<void>;
+  rememberText(t: ScriptDataset, text: string, nodeSet?: string[]): Promise<string>;
+  recallText(ts: ScriptDataset[], query: string, opts?: { onlyContext?: boolean; searchType?: string }): Promise<string>;
+};
+
+const RECALL_TIMEOUT_MS = 45_000;
+const WRITE_TIMEOUT_MS = 180_000;
+
+const firmDataset = (user: Analyst) => datasetFor({ firmSlug: user.firm.slug });
+
+export function createMemory(call: CallCognee, cfg: MemoryConfig): Memory {
+  return {
+    async recallFirmMemory(user, question, ticker) {
+      const started = Date.now();
+      let result: RecallResult;
+      try {
+        const text = await call(
+          'recall',
+          {
+            query: ticker ? `${ticker}: ${question}` : question,
+            datasets: `${firmDataset(user)},${PUBLIC_DATASET}`, // comma-separated over MCP
+            top_k: 10,
+            include_references: true,
+            only_context: cfg.onlyContext,
+            ...(cfg.searchType && { search_type: cfg.searchType }),
+          },
+          RECALL_TIMEOUT_MS,
+        );
+        result = parseRecall(text, ticker ? { ticker, companyName: defaultCompanyName(ticker) } : {});
+      } catch (err) {
+        result = classifyRecallError(err);
+      }
+      // Count, state and time only. Never the text.
+      console.info('[memory] recall', result.state, result.items.length, `${Date.now() - started}ms`);
+      return result;
+    },
+
+    async rememberRecord(user, rec) {
+      await call(
+        'remember',
+        {
+          data: formatMemoryRecord(user, rec),
+          dataset_name: firmDataset(user),
+          ...(cfg.useNodeSet && { node_set: nodeSetFor(user, rec) }),
+          self_improvement: false, // faster for the demo; improveFirm runs it on purpose
+        },
+        WRITE_TIMEOUT_MS,
+      );
+    },
+
+    async improveFirm(user) {
+      await call('improve', { dataset_name: firmDataset(user) }, WRITE_TIMEOUT_MS);
+    },
+
+    rememberText(t, text, nodeSet) {
+      return call(
+        'remember',
+        {
+          data: text,
+          dataset_name: datasetFor(t),
+          ...(cfg.useNodeSet && nodeSet?.length && { node_set: nodeSet }),
+          self_improvement: false,
+        },
+        WRITE_TIMEOUT_MS,
+      );
+    },
+
+    // Scripts only: the raw text may name datasets, so it never reaches the model or the UI.
+    recallText(ts, query, opts = {}) {
+      const searchType = opts.searchType ?? cfg.searchType;
+      return call(
+        'recall',
+        {
+          query,
+          datasets: ts.map(datasetFor).join(','),
+          top_k: 10,
+          include_references: true,
+          only_context: opts.onlyContext ?? cfg.onlyContext,
+          ...(searchType && { search_type: searchType }),
+        },
+        RECALL_TIMEOUT_MS,
+      );
+    },
+  };
+}
+
+// Built on first use, so importing this module never parses the environment.
+let defaultMemory: Memory | undefined;
+function getMemory(): Memory {
+  if (!defaultMemory) {
+    const e = env();
+    defaultMemory = createMemory(callCognee, {
+      useNodeSet: e.COGNEE_USE_NODE_SET,
+      onlyContext: e.COGNEE_RECALL_ONLY_CONTEXT,
+      searchType: e.COGNEE_RECALL_SEARCH_TYPE,
+    });
+  }
+  return defaultMemory;
+}
+
+export const memory: Memory = {
+  recallFirmMemory: (...a) => getMemory().recallFirmMemory(...a),
+  rememberRecord: (...a) => getMemory().rememberRecord(...a),
+  improveFirm: (...a) => getMemory().improveFirm(...a),
+  rememberText: (...a) => getMemory().rememberText(...a),
+  recallText: (...a) => getMemory().recallText(...a),
+};

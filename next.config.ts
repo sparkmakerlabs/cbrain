@@ -2,9 +2,8 @@ import type { NextConfig } from "next";
 import { securityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Every page is session-gated and dynamic, so cacheComponents (scaffold default) is off:
+  // the auth layout reads cookies() and redirects without Suspense boundaries.
   poweredByHeader: false,
   serverExternalPackages: ["better-sqlite3"],
   turbopack: {

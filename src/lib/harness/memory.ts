@@ -190,6 +190,7 @@ const RECALL_TIMEOUT_MS = 45_000;
 const WRITE_TIMEOUT_MS = 180_000;
 
 const firmDataset = (user: Analyst) => datasetFor({ firmSlug: user.firm.slug });
+const WRITE_ERROR_RE = /^\s*error\b|\bremember failed\b|\bmemory build failed\b/i;
 
 export function createMemory(call: CallCognee, cfg: MemoryConfig): Memory {
   return {
@@ -219,7 +220,7 @@ export function createMemory(call: CallCognee, cfg: MemoryConfig): Memory {
     },
 
     async rememberRecord(user, rec) {
-      await call(
+      const reply = await call(
         'remember',
         {
           data: formatMemoryRecord(user, rec),
@@ -229,6 +230,8 @@ export function createMemory(call: CallCognee, cfg: MemoryConfig): Memory {
         },
         WRITE_TIMEOUT_MS,
       );
+      // Cognee reports some failures as plain text, not isError. A flag must not show "stored" then.
+      if (WRITE_ERROR_RE.test(reply)) throw new CogneeToolError('remember', reply.slice(0, 300));
     },
 
     async improveFirm(user) {

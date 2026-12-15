@@ -40,3 +40,7 @@ test('recallWithMissingDataset (smoke only) adds one unknown dataset to smoke_te
   const r = rec(); await recallWithMissingDataset('probe', r.call);
   expect(r.calls[0]).toMatchObject({ name: 'recall', timeoutMs: 45_000, args: { query: 'probe', datasets: 'smoke_test,does_not_exist' } });
 });
+test('rememberRecord rejects when Cognee replies with a plain-text failure', async () => {
+  const call = async () => 'Error: Remember failed: LLMPaymentRequiredError: credits depleted';
+  await expect(createMemory(call, cfg).rememberRecord(alice, flagRow())).rejects.toThrow(/remember/i);
+});

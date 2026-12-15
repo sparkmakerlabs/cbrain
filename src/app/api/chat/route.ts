@@ -6,6 +6,7 @@ import { buildTools, ChatBody } from '@/lib/harness/agent';
 import { openMarketData, type MarketData } from '@/lib/harness/market';
 import { systemPrompt } from '@/lib/harness/prompts';
 import { HttpError, toErrorResponse } from '@/lib/http';
+import { redactSecrets } from '@/lib/redact';
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
@@ -51,7 +52,7 @@ export async function POST(req: Request): Promise<Response> {
       onEnd: closeMarket,
       onAbort: closeMarket,
       onError: ({ error }) => {
-        console.error('[chat] stream error:', (error instanceof Error ? error.message : String(error)).slice(0, 200));
+        console.error('[chat] stream error:', redactSecrets(error));
         closeMarket();
       },
     });

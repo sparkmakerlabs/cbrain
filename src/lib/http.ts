@@ -1,4 +1,5 @@
 import { ZodError } from 'zod';
+import { redactSecrets } from '@/lib/redact';
 
 export class HttpError extends Error {
   status: number;
@@ -18,6 +19,7 @@ export function toErrorResponse(err: unknown): Response {
   if (err instanceof HttpError) {
     return Response.json({ error: err.message }, { status: err.status });
   }
-  console.error('[api] unhandled error', err);
+  // The stack stays in the server log for debugging, with keys removed.
+  console.error('[api] unhandled error', redactSecrets(err instanceof Error ? (err.stack ?? err.message) : err, 2000));
   return Response.json({ error: 'Internal error.' }, { status: 500 });
 }

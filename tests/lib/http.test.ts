@@ -25,3 +25,10 @@ test('other errors give 500 with no message or stack, and log on the server', as
   expect(spy).toHaveBeenCalled();
   spy.mockRestore();
 });
+test('the unhandled-error log line has keys removed', () => {
+  const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+  toErrorResponse(new Error('upstream https://x.test/v1?key=AIzaFAKEFAKE123 with fmp secret-key-value'));
+  const logged = spy.mock.calls.map((c) => c.map(String).join(' ')).join('\n');
+  expect(logged).not.toMatch(/AIzaFAKEFAKE123|secret-key-value/);
+  spy.mockRestore();
+});

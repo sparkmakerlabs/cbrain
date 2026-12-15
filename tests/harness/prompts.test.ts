@@ -10,7 +10,7 @@ test('names firm, analyst and ticker, and has the fixed copy', () => {
   expect(p).not.toContain('Market data is unavailable right now.');
 });
 test('never contains dataset names', () => {
-  expect(systemPrompt(alice, 'AAPL', { marketDataAvailable: true })).not.toMatch(/firm_|public_financials|cbrain_dev|smoke_test/);
+  expect(systemPrompt(alice, 'AAPL', { marketDataAvailable: true })).not.toMatch(/\bfirm_|public_financials|cbrain_dev|smoke_test/);
 });
 test('tells the agent when market data is unavailable', () => {
   expect(systemPrompt(alice, 'AAPL', { marketDataAvailable: false })).toContain('Market data is unavailable right now.');

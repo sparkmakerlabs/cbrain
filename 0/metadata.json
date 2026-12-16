@@ -278,6 +278,37 @@
         "label": "Skill: decision",
         "default_collapsed": true
       }
+    },
+    {
+      "id": "claude-skill-toolu_01X5QSUBygJaMwNCnZHkTNpB",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "decision"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "76fcf0d92ca1",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 7014,
+        "end": 7015,
+        "entry_ids": [
+          "0bd3dd15-413f-4f0b-9acb-d2fc07da61d2"
+        ],
+        "tool_use_id": "toolu_01X5QSUBygJaMwNCnZHkTNpB"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01X5QSUBygJaMwNCnZHkTNpB"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: decision",
+        "default_collapsed": true
+      }
     }
   ],
   "session_metrics": {

@@ -123,3 +123,20 @@ These ran against `next start` on port 3100, with live Cognee, FMP and Gemini. A
 | AT-11 | PASS | Cognee was started while Next.js kept running. The next recall reconnected in 3.1 s and returned ok, and health went green. |
 
 The open item is NFR-1 on a cold or offline first turn. Recall itself is fast. The time goes to Gemini's forced step 0, the `recall_firm_memory` call, which took 3 to 8.7 s. The PRD 10.6 fallback would remove that step: recall in the route, then a data part.
+
+## Decision — accept the Snyk demo password finding (2026-12-15)
+
+### Decision
+Keep the public demo password `cbrain-demo` in `src/lib/seed.ts`. Snyk Code's High `HardcodedNonCryptoSecret` finding is accepted. The reason is in an inline comment and in `docs/security.md`.
+
+### What we tried
+A `deepcode ignore` comment on the seed line and on the login test.
+
+### What we learned
+The Snyk CLI and MCP scan still reported both findings, with or without `include_ignores`. The password is public by design (PRD 3.1) and shown on the login page. Only `npm run seed:db` uses it.
+
+### What we changed
+`.snyk` excludes `tests/**` from Snyk Code, which matches the planned scope. The seed comment stays. `docs/security.md` lists the result.
+
+### Checkpoint ID
+01M9Y3FA3APPR7YYS6GMQP08J4 (commit 5d11256)

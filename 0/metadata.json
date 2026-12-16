@@ -45,9 +45,9 @@
     "subagent_tokens_complete": true
   },
   "redaction": {
-    "replacements": 487,
+    "replacements": 488,
     "layers": {
-      "betterleaks": 109,
+      "betterleaks": 110,
       "connection_string": 0,
       "credential_key": 0,
       "credential_value": 151,
@@ -301,6 +301,37 @@
       "native": {
         "tool_name": "Skill",
         "tool_use_id": "toolu_01X5QSUBygJaMwNCnZHkTNpB"
+      },
+      "collapse": {
+        "target": "tool_pair",
+        "label": "Skill: decision",
+        "default_collapsed": true
+      }
+    },
+    {
+      "id": "claude-skill-toolu_01TJKoZyvcU7mFv7AeXdEX2c",
+      "event_type": "tool_invocation",
+      "skill": {
+        "name": "decision"
+      },
+      "source": {
+        "agent": "claude-code",
+        "signal": "skill_tool_use",
+        "confidence": "explicit"
+      },
+      "turn_id": "01c44f57cda9",
+      "transcript_anchor": {
+        "unit": "line",
+        "start": 7190,
+        "end": 7191,
+        "entry_ids": [
+          "82f52ee9-4bce-4186-9346-33764f03ac8a"
+        ],
+        "tool_use_id": "toolu_01TJKoZyvcU7mFv7AeXdEX2c"
+      },
+      "native": {
+        "tool_name": "Skill",
+        "tool_use_id": "toolu_01TJKoZyvcU7mFv7AeXdEX2c"
       },
       "collapse": {
         "target": "tool_pair",

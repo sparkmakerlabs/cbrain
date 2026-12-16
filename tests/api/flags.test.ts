@@ -4,7 +4,7 @@ import { getDb } from '@/lib/db';
 import { seedDemoData } from '@/lib/seed';
 import { createSessionToken } from '@/lib/auth';
 import { alice, carol } from '../fixtures';
-beforeAll(async () => { await seedDemoData(getDb(), { rounds: 4 }); });
+beforeAll(async () => { await seedDemoData(getDb(), { rounds: 4, password: 'cbrain-demo' }); });
 const req = async (method: string, who = alice, opts: { origin?: string | null; body?: object; qs?: string } = {}) =>
   new Request(`http://localhost:3000/api/flags${opts.qs ?? ''}`, { method, body: opts.body && JSON.stringify(opts.body),
     headers: { 'content-type': 'application/json', cookie: `cbrain_session=${await createSessionToken(who)}`,

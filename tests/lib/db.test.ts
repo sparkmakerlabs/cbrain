@@ -1,12 +1,12 @@
 import { openDb, listFirms, findLoginUser, getAnalystById, insertFlag, listFlags, getFlag, setFlagStatus } from '@/lib/db';
 import { seedDemoData } from '@/lib/seed';
 let db: ReturnType<typeof openDb>;
-beforeEach(async () => { db = openDb(':memory:'); await seedDemoData(db, { rounds: 4 }); });
+beforeEach(async () => { db = openDb(':memory:'); await seedDemoData(db, { rounds: 4, password: 'cbrain-demo' }); });
 const newFlag = (firmId: number, userId: number) => ({ firmId, userId, ticker: 'AAPL', aspect: 'profitability' as const,
   stance: 'red_flag' as const, excerpt: 'x', dataset: firmId === 1 ? 'firm_jane_street' : 'firm_rbc_capital_markets', status: 'indexing' as const });
 
 test('seed is idempotent and makes 2 firms and 4 users', async () => {
-  await seedDemoData(db, { rounds: 4 });
+  await seedDemoData(db, { rounds: 4, password: 'cbrain-demo' });
   expect((db.prepare('select count(*) n from users').get() as { n: number }).n).toBe(4);
   expect(listFirms(db)).toEqual([{ slug: 'jane_street', name: 'Jane Street' }, { slug: 'rbc_capital_markets', name: 'RBC Capital Markets' }]);
 });

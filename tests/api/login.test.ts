@@ -1,7 +1,7 @@
 import { POST } from '@/app/api/auth/login/route';
 import { getDb } from '@/lib/db';
 import { seedDemoData } from '@/lib/seed';
-beforeAll(async () => { await seedDemoData(getDb(), { rounds: 4 }); });
+beforeAll(async () => { await seedDemoData(getDb(), { rounds: 4, password: 'cbrain-demo' }); });
 let ip = 0;
 const login = (body: object) => new Request('http://localhost:3000/api/auth/login', {
   method: 'POST', body: JSON.stringify(body),

@@ -4,7 +4,7 @@ import { hashPassword, verifyPassword, createSessionToken, readSession, sessionU
 import { HttpError } from '@/lib/http';
 import { alice } from '../fixtures';
 let db: ReturnType<typeof openDb>;
-beforeEach(async () => { db = openDb(':memory:'); await seedDemoData(db, { rounds: 4 }); });
+beforeEach(async () => { db = openDb(':memory:'); await seedDemoData(db, { rounds: 4, password: 'cbrain-demo' }); });
 const post = (headers: Record<string, string> = {}) => new Request('http://localhost:3000/api/flags', { method: 'POST', headers });
 
 test('hashPassword makes a bcrypt hash that verifies', async () => {

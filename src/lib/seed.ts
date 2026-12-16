@@ -1,8 +1,14 @@
 import bcrypt from 'bcryptjs';
 import type { DB } from '@/lib/db';
 
-// Sample data only. The demo password is public by design.
-const DEMO_PASSWORD = 'cbrain-demo';
+// Sample data only. The demo password comes from DEMO_PASSWORD (in .env.local), never from code.
+const MIN_PASSWORD = 8;
+
+export function demoPasswordFromEnv(env: Record<string, string | undefined> = process.env): string {
+  const pw = env.DEMO_PASSWORD?.trim();
+  if (!pw) throw new Error('Set DEMO_PASSWORD in .env.local to seed the demo users (see .env.example).');
+  return pw;
+}
 
 export const DEMO_FIRMS = [
   { slug: 'jane_street', name: 'Jane Street' },
@@ -17,7 +23,11 @@ export const DEMO_USERS = [
 ] as const;
 
 // Idempotent: INSERT OR IGNORE, and an existing user is not hashed again.
-export async function seedDemoData(db: DB, opts: { rounds?: number } = {}): Promise<void> {
+export async function seedDemoData(db: DB, opts: { password: string; rounds?: number }): Promise<void> {
+  const password = opts?.password;
+  if (typeof password !== 'string' || password.length < MIN_PASSWORD) {
+    throw new Error(`seedDemoData needs a DEMO_PASSWORD of ${MIN_PASSWORD} or more characters.`);
+  }
   const rounds = opts.rounds ?? 12;
 
   const insertFirm = db.prepare('INSERT OR IGNORE INTO firms (slug, name, cognee_dataset) VALUES (?, ?, ?)');
@@ -33,8 +43,7 @@ export async function seedDemoData(db: DB, opts: { rounds?: number } = {}): Prom
     const { id } = firmId.get(u.firm) as { id: number };
     const username = u.username.toLowerCase();
     if (userExists.get(id, username)) continue;
-    // deepcode ignore HardcodedNonCryptoSecret: public demo password by design (PRD 3.1, shown on the login page); seeded only by npm run seed:db, never by the server
-    const hash = await bcrypt.hash(DEMO_PASSWORD, rounds);
+    const hash = await bcrypt.hash(password, rounds);
     insertUser.run(id, username, u.displayName, hash);
   }
 }

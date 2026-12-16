@@ -3,7 +3,7 @@ import { seedDemoData } from '@/lib/seed';
 import { ACCEPTANCE, judge } from '@/lib/acceptance';
 
 test('findAnalyst gives the first analyst of a firm, or the named one, and null otherwise', async () => {
-  const db = openDb(':memory:'); await seedDemoData(db, { rounds: 4 });
+  const db = openDb(':memory:'); await seedDemoData(db, { rounds: 4, password: 'cbrain-demo' });
   expect(findAnalyst(db, 'jane_street')!.username).toBe('alice');
   expect(findAnalyst(db, 'jane_street', 'bob')!.displayName).toBe('Bob Patel');
   expect(findAnalyst(db, 'rbc_capital_markets', 'bob')).toBeNull();

@@ -140,3 +140,20 @@ The Snyk CLI and MCP scan still reported both findings, with or without `include
 
 ### Checkpoint ID
 01M9Y3FA3APPR7YYS6GMQP08J4 (commit 5d11256)
+
+## Decision — demo password from DEMO_PASSWORD (2026-12-15)
+
+### Decision
+This replaces "accept the Snyk demo password finding". `npm run seed:db` reads the demo password from `DEMO_PASSWORD` in `.env.local`. No password is in `src/` or `scripts/`.
+
+### What we tried
+Accepting the High `HardcodedNonCryptoSecret` finding with a reason. The scan still listed it, and the goal became zero findings.
+
+### What we learned
+`seedDemoData` was the only place in code with the password. The server never needs it. The value stays `cbrain-demo`, because the login page and PRD 3.1 show it.
+
+### What we changed
+`seedDemoData` needs a password of 8 or more characters. `demoPasswordFromEnv` names the missing variable. Snyk Code now reports 0 issues.
+
+### Checkpoint ID
+01M9Y4DDFZMWJ1K82RZJEZ9F77 (commit 842f2f0)

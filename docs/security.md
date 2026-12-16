@@ -11,7 +11,7 @@
 
 ## Snyk scan (Snyk MCP in Claude Code, CLI 1.1309.1)
 - Snyk Code (SAST) on `src/` and `scripts/`. `.snyk` excludes `tests/**`, which is not shipped. 0 issues. The first scan found one High, `HardcodedNonCryptoSecret` in `lib/seed.ts`. Fixed: the demo password now comes from `DEMO_PASSWORD` in `.env.local`, and the seed stops without it (`demoPasswordFromEnv`, tested).
-- Snyk Open Source (SCA) on `package.json`: 6 issues, all in dev-only tools (the lockfile marks them `dev`), none with an installable fix:
+- Snyk Open Source (SCA) on `package.json`: 0 reported. The 6 issues below are all in dev-only tools (the lockfile marks them `dev`), and none has an installable fix. `.snyk` ignores them with a reason until 2027-01-14, so they come back for review:
   - `uri-js` 4.4.1 (1 High, infinite loop; 2 Medium) via `eslint` → `ajv@6`. 4.4.1 is the last release.
   - `picomatch` 4.0.7 and 2.3.2 (Medium, regex) via `vitest` → `vite` and `eslint-config-next`. 4.0.7 is the latest.
   - `minimatch` 3.1.5 (Medium) via `eslint-plugin-import`. The fix is 11.x, which has no default export; the plugin calls `require('minimatch').default`, so an override would break 6 of its rules.
@@ -45,4 +45,4 @@
 - A session JWT cannot be revoked before its 8 h expiry. Logout only clears the cookie.
 - `docker-compose.yml` uses `cognee/cognee-mcp:main`. Pin it to the tested digest recorded in the docs.
 - The demo password `cbrain-demo` is public by design (PRD 3.1): the login page shows it. It is no longer in code, and a real deployment sets its own `DEMO_PASSWORD` or skips the seed.
-- The 6 dev-only dependency issues above wait for upstream fixes.
+- The 6 dev-only dependency issues above are ignored in `.snyk` until 2027-01-14. They wait for upstream fixes; recheck when the ignores expire.

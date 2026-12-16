@@ -33,6 +33,7 @@ export async function seedDemoData(db: DB, opts: { rounds?: number } = {}): Prom
     const { id } = firmId.get(u.firm) as { id: number };
     const username = u.username.toLowerCase();
     if (userExists.get(id, username)) continue;
+    // deepcode ignore HardcodedNonCryptoSecret: public demo password by design (PRD 3.1, shown on the login page); seeded only by npm run seed:db, never by the server
     const hash = await bcrypt.hash(DEMO_PASSWORD, rounds);
     insertUser.run(id, username, u.displayName, hash);
   }

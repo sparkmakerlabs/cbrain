@@ -1,4 +1,4 @@
-# Security self-review — 2026-12-15 (Task 7.1, before Snyk)
+# Security review — 2026-12-15 (Task 7.1 self-review, then Snyk)
 
 ## Checks run
 - `npm audit --omit=dev`: 0 vulnerabilities. `gitleaks git`: no leaks. Key `git grep`: no matches.
@@ -7,7 +7,15 @@
   - CSP, `X-Frame-Options: DENY`, `nosniff` and `Referrer-Policy` are present. There is no `x-powered-by`.
   - `/api/health` without a session gives 401. A POST from a foreign Origin to `/api/flags` or `/api/chat` gives 403.
   - Cognee is on `127.0.0.1:8000`.
-- `vitest` 100/100 and `npm run verify` (AT-2, AT-4, AT-6) pass.
+- `vitest` 101/101 and `npm run verify` (AT-2, AT-4, AT-6) pass.
+
+## Snyk scan (Snyk MCP in Claude Code, CLI 1.1309.1)
+- Snyk Code (SAST) on `src/` and `scripts/`. `.snyk` excludes `tests/**`, which is not shipped. One High finding: `HardcodedNonCryptoSecret` in `lib/seed.ts`. It is accepted: the demo password is public by design (PRD 3.1) and shown on the login page, and only `npm run seed:db` uses it. An inline comment gives the reason. The CLI still reports it; an ignore in the Snyk web UI would hide it.
+- Snyk Open Source (SCA) on `package.json`: 6 issues, all in dev-only tools (the lockfile marks them `dev`), none with an installable fix:
+  - `uri-js` 4.4.1 (1 High, infinite loop; 2 Medium) via `eslint` → `ajv@6`. 4.4.1 is the last release.
+  - `picomatch` 4.0.7 and 2.3.2 (Medium, regex) via `vitest` → `vite` and `eslint-config-next`. 4.0.7 is the latest.
+  - `minimatch` 3.1.5 (Medium) via `eslint-plugin-import`. The fix is 11.x, which that plugin does not support.
+  - They run only in lint and tests on our own files. The production scan's `vite` path is also dev-only.
 
 ## Controls
 - **Passwords:** bcrypt cost 12 (`src/lib/auth.ts` hashPassword). An unknown user is checked against `DUMMY_HASH`, so timing does not reveal valid usernames. Every failure gets one fixed message.
@@ -35,4 +43,5 @@
 - The login rate limit is kept in memory and keys on the client-sent `X-Forwarded-For`, so it can be spoofed without a trusted proxy. That is fine for a local demo, not for production.
 - A session JWT cannot be revoked before its 8 h expiry. Logout only clears the cookie.
 - `docker-compose.yml` uses `cognee/cognee-mcp:main`. Pin it to the tested digest recorded in the docs.
-- The demo password `cbrain-demo` is public by design (`lib/seed.ts`).
+- The demo password `cbrain-demo` is public by design (`lib/seed.ts`). Snyk Code reports it as High; accepted, see above.
+- The 6 dev-only dependency issues above wait for upstream fixes.

@@ -1,0 +1,6 @@
+# Snyk (https://snyk.io) policy file
+# Snyk Code scope is src/ and scripts/ (plan Task 7.2). Test files are not shipped.
+version: v1.25.0
+exclude:
+  code:
+    - tests/**
